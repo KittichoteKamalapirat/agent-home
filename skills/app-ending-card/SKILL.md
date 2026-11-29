@@ -29,13 +29,12 @@ Create a work folder holding the files above and a `card.json`:
   "item": { "name": "Chipotle Bowl", "image": "dish.jpg" },
   "badge": "badge.svg",
   "url": "piiman.app",
-  "brandIcons": { "tiktok": "tiktok.svg" },
   "accent": "#64cb3c",
   "accentText": "#285b32"
 }
 ```
 
-`badge`, `url`, `brandIcons`, `accent` and `accentText` are optional. Add `bg.png` (the final frame at 1080×1920) to also get a preview over the real shot.
+`badge`, `url`, `brandIcons`, `accent` and `accentText` are optional. Above the taps, the card shows the platform's logo and "Three taps" instead of naming the platform in words, so viewers spot their app at a glance. The logos ship in `scripts/page/brands/` (Simple Icons marks, CC0, in each brand's colour); `brandIcons` replaces one with your own file. Add `bg.png` (the final frame at 1080×1920) to also get a preview over the real shot.
 
 ### Ingredients variant (6.5 s)
 

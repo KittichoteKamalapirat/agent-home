@@ -20,7 +20,7 @@
   .body { position: relative; height: 236px; margin-top: 34px; }
   .state { position: absolute; inset: 0; }
   .hint { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 34px; font-weight: 500; letter-spacing: -.01em; line-height: 1; }
-  .hint img { width: 38px; height: 38px; }
+  .hint img { width: 46px; height: 46px; }
   .steps { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; align-items: start; margin-top: 26px; }
   .steps .chev { height: 124px; display: grid; place-items: center; }
   .steps .chev svg { width: 34px; height: 34px; fill: none; stroke: var(--quiet); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -166,8 +166,10 @@ window.ready = (async () => {
   $("#ok-dot").setAttribute("fill", card.accent ?? "#64cb3c");
   for (const id of ["#logo", "#tile-logo", "#out-logo"]) $(id).src = asset(card.logo);
   $("#headline").textContent = card.headline;
-  $("#where").textContent = `On ${pf.name}, three taps`;
-  if (card.brandIcons?.[key]) $("#brand").src = asset(card.brandIcons[key]); else $("#brand").style.display = "none";
+  // The platform's logo stands in for its name; brands/<platform>.svg are Simple Icons marks (CC0) in each brand's colour.
+  $("#brand").src = card.brandIcons?.[key] ? asset(card.brandIcons[key]) : `brands/${key}.svg`;
+  $("#brand").alt = pf.name;
+  $("#where").textContent = "Three taps";
   pf.steps.forEach(([icon, label, cls], i) => { const el = $("#s" + (i + 1)); el.innerHTML = ICON[icon]; el.className = cls; $("#l" + (i + 1)).textContent = label; });
   $("#l3").textContent = card.app;
   $("#item").src = asset(card.item.image); $("#name").textContent = card.item.name; $("#saved").textContent = card.savedLabel;
