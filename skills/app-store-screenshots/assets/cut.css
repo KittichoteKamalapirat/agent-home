@@ -1,0 +1,11 @@
+/* A slice of a real capture, lifted out as its own card. Coordinates are in the capture's 402 x 874 point space.
+   <div class="cut at" style="--f:2;--x:20px;--y:400px;--shot:url(../../public/screenshots/apple/iphone/en/03.png);--sx:24;--sy:537;--sw:356;--sh:77;--k:1.1"></div> */
+.cut { --k: 1; position: absolute; width: calc(var(--sw) * var(--k) * 1px); height: calc(var(--sh) * var(--k) * 1px);
+  background: var(--shot) no-repeat; background-size: calc(402px * var(--k)) auto;
+  background-position: calc(var(--sx) * var(--k) * -1px) calc(var(--sy) * var(--k) * -1px);
+  border-radius: calc(16px * var(--k)); box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 24px 40px -18px rgb(20 30 60 / 35%); }
+/* A speech bubble with a tail; --tx sets where along the bottom edge the tail sits. */
+.bubble { position: absolute; background: #fff; color: #1b1b1b; border-radius: 26px; padding: 14px 20px;
+  font: 400 26px/1.1 "Instrument Serif", serif; box-shadow: 0 14px 30px -14px rgb(20 30 60 / 35%); }
+.bubble::after { content: ""; position: absolute; bottom: -9px; left: var(--tx, 30px); width: 24px; height: 24px; background: #fff;
+  transform: rotate(45deg); border-radius: 0 0 6px 0; }
