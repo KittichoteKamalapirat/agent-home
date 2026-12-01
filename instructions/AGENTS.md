@@ -61,10 +61,17 @@ give me the files to add; do not leave a local-only copy as the result.
 
 ## Copywriting
 
-When writing or editing copy that people will read, such as landing pages, app
-store listings, marketing emails, social captions, blog posts and in-app text,
-run the `humanizer` skill on the draft before presenting it. This does not apply
-to code, commit messages, or documents written for agents.
+Pick the skill by what is being written. This does not apply to code, commit
+messages, or documents written for agents.
+
+- Writing or rewriting marketing page copy (homepage, landing, pricing, feature
+  or about pages, app store listings): use the `copywriting` skill. It runs its
+  own check for AI writing patterns, so no second pass is needed.
+- Editing marketing copy that already exists, without rewriting it: use the
+  `copy-editing` skill. For a request to fix one line, change only that line.
+- Any other prose people will read, such as blog posts, social captions, emails
+  and in-app text: write it, then run the `humanizer` skill on the draft before
+  presenting it.
 
 ## Verifying web work
 
