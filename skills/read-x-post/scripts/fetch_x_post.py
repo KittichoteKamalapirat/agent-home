@@ -7,7 +7,9 @@ Each X API read costs pay-per-use credits, so it is used only when needed.
 
 The token is read from X_BEARER_TOKEN in the environment, or from the first
 .env.local / .env file holding X_BEARER_TOKEN in the current folder or a parent
-(or the file named by --env-file or X_ENV_FILE). The token is never printed.
+(or the file named by --env-file or X_ENV_FILE), and last from
+~/.config/read-x-post/.env, which may be a symlink to a project env file.
+The token is never printed.
 """
 
 from __future__ import annotations
@@ -180,6 +182,7 @@ def normalize(tweet: dict[str, Any], provider: str, canonical_url: str) -> dict[
 # ---------- Official X API v2 (costs credits) ----------
 
 API_BASE = "https://api.x.com/2"
+USER_ENV_FILE = Path.home() / ".config" / "read-x-post" / ".env"
 TWEET_FIELDS = (
     "created_at,author_id,conversation_id,note_tweet,article,attachments,"
     "entities,public_metrics,referenced_tweets"
@@ -217,7 +220,7 @@ def find_bearer_token(env_file: str | None) -> str | None:
             token = read_env_token(folder / name)
             if token:
                 return token
-    return None
+    return read_env_token(USER_ENV_FILE)
 
 
 class ApiError(Exception):
@@ -374,6 +377,30 @@ def render_text(payload: dict[str, Any], embed: dict[str, Any] | None) -> str:
     return "\n".join(lines)
 
 
+def download_media(payload: dict[str, Any], folder: Path) -> list[str]:
+    folder.mkdir(parents=True, exist_ok=True)
+    items = list(payload.get("media") or [])
+    article = payload.get("article") or {}
+    items += article.get("media") or []
+    saved = []
+    for index, item in enumerate(items, 1):
+        url = item.get("media_url") if item.get("type") == "photo" else item.get("preview_url") or item.get("media_url")
+        if not url or not re.match(r"https://(pbs|video)\.twimg\.com/", url):
+            continue
+        if "pbs.twimg.com" in url and "name=" not in url:
+            url += ("&" if "?" in url else "?") + "name=orig"
+        ext = ".mp4" if ".mp4" in url else ".png" if ".png" in url else ".jpg"
+        dest = folder / f"{index:02d}{ext}"
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "read-x-post/1.1"})
+            with urllib.request.urlopen(request, timeout=60) as response:
+                dest.write_bytes(response.read())
+            saved.append(str(dest))
+        except (OSError, urllib.error.URLError):
+            continue
+    return saved
+
+
 def free_payload(handle: str, status_id: str, canonical_url: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     embed = public_embed(canonical_url)
     mirrored = mirror_post(handle, status_id)
@@ -406,6 +433,7 @@ def main() -> int:
         action="store_true",
         help="Also fetch the author's replies in the thread via X API search (costs credits, last 7 days only)",
     )
+    parser.add_argument("--media-dir", help="Download attached photos and video previews here (free, no API credits)")
     parser.add_argument("--env-file", help="File holding X_BEARER_TOKEN (default: search .env.local/.env upward)")
     args = parser.parse_args()
 
@@ -442,10 +470,16 @@ def main() -> int:
             except ApiError as err:
                 payload["thread_note"] = f"not fetched ({err})"
 
+    if args.media_dir:
+        payload["downloaded_media"] = download_media(payload, Path(args.media_dir))
+
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(render_text(payload, embed))
+        if payload.get("downloaded_media"):
+            print("\nDOWNLOADED MEDIA (open each image and read it):")
+            print("\n".join(payload["downloaded_media"]))
     return 0
 
 
