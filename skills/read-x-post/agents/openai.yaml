@@ -1,0 +1,4 @@
+interface:
+  display_name: "Read X Post"
+  short_description: "Read public X posts, articles, and media"
+  default_prompt: "Use $read-x-post to inspect and summarize this X post accurately."
