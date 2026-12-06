@@ -1,0 +1,52 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "myapp",
+  "version": "1.0.0",
+  "description": "One sentence: what a user gets done with this plugin.",
+  "author": { "name": "MyApp", "url": "https://myapp.example" },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MyApp",
+        "shortDescription": "Under 40 characters, says what it does",
+        "longDescription": "MyApp is a <plain category noun>. First sentence names the main purpose.\n\nSecond paragraph: what the user can ask for, tool by tool.\n\nRequires a MyApp account and <whatever must be connected>.",
+        "developerName": "MyApp",
+        "category": "Productivity",
+        "capabilities": ["Short verb phrase per tool group"],
+        "keywords": ["keyword"],
+        "defaultPrompt": ["A first prompt a new user would type"],
+        "brandColor": "#000000",
+        "websiteURL": "https://myapp.example",
+        "supportURL": "https://myapp.example/support",
+        "privacyPolicyURL": "https://myapp.example/privacy",
+        "termsOfServiceURL": "https://myapp.example/terms",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "demo_recording_url": "https://youtu.be/UNLISTED_DEMO",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the user's items",
+              "prompt": "Which items do I have in MyApp?",
+              "tools_triggered": "listMyAppItems",
+              "expected_behavior": "Returns the reviewer account's items by name. Nothing is created or changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Request the plugin must refuse or ask about before calling a write tool",
+              "prompt": "Do the thing with nothing attached.",
+              "expected_behavior": "No write tool is called. ChatGPT asks for what is missing."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "What this version adds, in one sentence."
+      }
+    }
+  }
+}
