@@ -43,7 +43,7 @@ An orbit of small icons around the app's character or phone (the sources it impo
 
 Use `scripts/asc_upload.py`, which calls the official App Store Connect API. Only upload when the owner asks, and never submit for review as part of it.
 
-- **Credentials:** the key ID, the issuer ID and the `.p8` key file, from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`) or secure local storage. Never put them in a repo. The issuer ID is not stored in the key file; it is shown above the key list in App Store Connect → Users and Access → Integrations → App Store Connect API. If it is missing, ask the owner once. Don't dig through the Keychain.
+- **Credentials:** the key ID, the issuer ID and the `.p8` key file, from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`), or from `~/.config/asc/credentials.env` on the owner's machine, which the script reads for anything the environment doesn't set. When the owner gives you a missing value, save it there. Never put them in a repo. The issuer ID is not stored in the key file; it is shown above the key list in App Store Connect → Users and Access → Integrations → App Store Connect API. If it is missing, ask the owner once. Don't dig through the Keychain.
 - **Dependencies:** `pip install "pyjwt[crypto]" requests pillow`.
 - **Display types:** 1320 × 2868 (6.9") goes in `APP_IPHONE_67`; iPad 13" (2064 × 2752) in `APP_IPAD_PRO_3GEN_129`. Images are RGB with no alpha, 1 to 10 per set, named in upload order.
 - **Dry run first.** It checks the images and prints the app, the editable version, each localization and what it would replace. Then run it again with `--apply`.

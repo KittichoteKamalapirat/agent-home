@@ -12,6 +12,8 @@ Credentials come from the environment (or the matching flags), never from the re
   ASC_ISSUER_ID   the issuer ID shown above the key list in App Store Connect
                   (Users and Access > Integrations > App Store Connect API)
   ASC_KEY_PATH    path to the AuthKey_<KEY_ID>.p8 file
+Any of them not set in the environment are read from ~/.config/asc/credentials.env
+(KEY=value lines; override the path with ASC_CREDENTIALS). Keep that file outside every repo.
 
 With --apply it, per localization:
   1. downloads the screenshots already in the set to the backup folder,
@@ -88,7 +90,17 @@ class ASC:
         return out
 
 
+def load_credentials_file():
+    f = Path(os.environ.get("ASC_CREDENTIALS", "~/.config/asc/credentials.env")).expanduser()
+    if f.is_file():
+        for line in f.read_text().splitlines():
+            k, sep, v = line.strip().partition("=")
+            if sep and not k.startswith("#") and k.strip() not in os.environ:
+                os.environ[k.strip()] = v.strip().strip('"\'')
+
+
 def main():
+    load_credentials_file()
     p = argparse.ArgumentParser()
     p.add_argument("--bundle-id", required=True)
     p.add_argument("--frames", required=True, type=Path, help="folder of images, uploaded in file-name order")
