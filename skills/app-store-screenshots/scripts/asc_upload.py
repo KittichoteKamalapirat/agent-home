@@ -24,6 +24,8 @@ It never touches app previews, other display types, the build, metadata or revie
 Needs: pip install "pyjwt[crypto]" requests pillow
 """
 import argparse, datetime as dt, hashlib, os, sys, time
+
+import requests
 from pathlib import Path
 
 API = "https://api.appstoreconnect.apple.com"
@@ -158,10 +160,14 @@ def main():
             asset = s["attributes"].get("imageAsset") or {}
             if asset.get("templateUrl"):
                 url = asset["templateUrl"].replace("{w}", str(asset["width"])).replace("{h}", str(asset["height"])).replace("{f}", "png")
-                (bdir / f"{i:02d}-{s['attributes'].get('fileName') or s['id']}").write_bytes(asc.s.get(url, timeout=60).content)
+                (bdir / f"{i:02d}-{s['attributes'].get('fileName') or s['id']}").write_bytes(requests.get(url, timeout=60).content)
         print(f"  backed up {len(old)} to {bdir}")
-        for s in old:
-            asc.req("DELETE", f"/v1/appScreenshots/{s['id']}")
+        # Upload before deleting, so a failed upload never leaves the set empty.
+        # Only when old + new would pass the 10-image limit do the old ones go first.
+        delete_first = len(old) + len(frames) > 10
+        if delete_first:
+            for s in old:
+                asc.req("DELETE", f"/v1/appScreenshots/{s['id']}")
         new_ids = []
         for f in frames:
             data = f.read_bytes()
@@ -170,7 +176,8 @@ def main():
                 "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sset["id"]}}}}})["data"]
             for op in shot["attributes"]["uploadOperations"]:
                 hdrs = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
-                r = asc.s.request(op["method"], op["url"], headers=hdrs, data=data[op["offset"]:op["offset"] + op["length"]], timeout=120)
+                # Plain request: the storage URL rejects the App Store Connect Bearer token.
+                r = requests.request(op["method"], op["url"], headers=hdrs, data=data[op["offset"]:op["offset"] + op["length"]], timeout=120)
                 if r.status_code >= 400:
                     die(f"upload part for {f.name} -> {r.status_code}")
             asc.req("PATCH", f"/v1/appScreenshots/{shot['id']}", json={"data": {"type": "appScreenshots", "id": shot["id"],
@@ -183,6 +190,11 @@ def main():
                     break
                 time.sleep(5)
             print(f"  {name}: {st.get('state')} {st.get('errors') or ''}")
+            if st.get("state") != "COMPLETE":
+                die(f"{name} did not finish processing; the old screenshots are still in the set")
+        if not delete_first:
+            for s in old:
+                asc.req("DELETE", f"/v1/appScreenshots/{s['id']}")
         asc.req("PATCH", f"/v1/appScreenshotSets/{sset['id']}/relationships/appScreenshots",
                 json={"data": [{"type": "appScreenshots", "id": sid} for _, sid in new_ids]})
         print("  order set")

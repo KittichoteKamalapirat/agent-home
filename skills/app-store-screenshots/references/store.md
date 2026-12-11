@@ -47,6 +47,6 @@ Use `scripts/asc_upload.py`, which calls the official App Store Connect API. Onl
 - **Dependencies:** `pip install "pyjwt[crypto]" requests pillow`.
 - **Display types:** 1320 × 2868 (6.9") goes in `APP_IPHONE_67`; iPad 13" (2064 × 2752) in `APP_IPAD_PRO_3GEN_129`. Images are RGB with no alpha, 1 to 10 per set, named in upload order.
 - **Dry run first.** It checks the images and prints the app, the editable version, each localization and what it would replace. Then run it again with `--apply`.
-- With `--apply` it backs up the screenshots already there (default `~/Desktop/asc-screenshot-backup-<date>/<locale>/`), deletes them, uploads, waits for `COMPLETE` and sets the order. It leaves app previews, other display types, the build and all metadata alone.
+- With `--apply` it backs up the screenshots already there (default `~/Desktop/asc-screenshot-backup-<date>/<locale>/`), uploads the new ones, waits for `COMPLETE`, then deletes the old ones and sets the order. A failed upload leaves the old screenshots in place. The upload-part PUTs go to Apple's storage URLs without the API token, which they reject. It leaves app previews, other display types, the build and all metadata alone.
 - **Frames from another branch:** never check the branch out (the owner may have uncommitted work). Pull them into a temp folder: `git show <commit>:<path>/01.png > /tmp/frames/01.png`, one per frame.
 - If the API can't do it, use a signed-in App Store Connect browser session, then check the result there.
