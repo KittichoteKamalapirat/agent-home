@@ -26,6 +26,9 @@ Read the [portfolio review history](references/review-history.md) and run the re
 
 ## Before submission
 
+- Compare the installed name to localized listings. Check third-party references and rights. Trace any AI processing and verify disclosures and consent before personal data leaves the device.
+- Prepare evidence for a first review. If requested, show the complete flow from launch on a physical device and describe external services, regions and purchases. Test with the exact subscription state Apple asks for, including expired access.
+
 - Match every feature claim to the release build and production service. Reconcile limits, supported accounts and subscription benefits across the listing, website and paywall. Use fictional accounts and cleared media. Confirm the UI works at each supported size, including iPad when targeted.
 - Check the privacy policy and support links, privacy declarations, age rating, content rights, export compliance and territory requirements. Leave unanswered declarations visible when evidence is missing.
 - Test review access from a clean install. Provide a working demo account or full demo mode for account-based features. For publishing apps, give reviewers a safe destination or a way to exercise the flow without public posting. Include steps to find subscriptions and restore purchases. Never commit phone numbers, credentials or tokens to the repository.
