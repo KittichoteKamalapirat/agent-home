@@ -7,6 +7,15 @@ description: "Prepare or audit an iOS App Store Connect submission, check screen
 
 Identify the app by Apple ID and bundle ID. Match the platform, version, build, locales and target devices to the intended release. Read the latest messages for this submission in App Review, including attachments. Check the current [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/). Record the date checked. Distinguish confirmed rejections from possible risks.
 
+## Review the release as a first-time user
+
+Read the [portfolio review history](references/review-history.md) and run the relevant regression checks. If apple-appstore-reviewer is available, use it for a read-only code audit. The steps here also work independently.
+
+1. Identify the core user action, sign-in boundaries, paid features and external services. Trace a clean install through the first successful action, including empty, offline, denied-permission, cancellation and purchase-restore states.
+2. Inspect the release target, Info.plist usage strings, entitlements, privacy manifest, third-party SDK data flows, sign-in, deletion, paywall and existing store metadata. Compare each claim to actual behavior. Inspect the build before changing code.
+3. For each finding record severity, evidence (file and line or screen), reproduction, guideline, fix and retest. Separate submission blockers from uncertain risks and optional polish. Avoid guessing clause numbers or promising approval.
+4. After authorized fixes, retest the same path and prepare reviewer steps for hard-to-find features. Never send a reply or submit as part of a read-only audit.
+
 ## Prior rejection to catch every time
 
 **Coach Andy (Hitori Tennis), December 2026, Guideline 2.3.7 — Accurate Metadata.** Apple identified screenshot pricing language and explicitly counted references to free or discounted services as prices.
