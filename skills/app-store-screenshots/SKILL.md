@@ -11,6 +11,10 @@ Before planning, read [references/craft.md](references/craft.md): the lane tree,
 
 Headlines are written with the `copywriting` skill and tightened with `copy-editing`; this skill only sets the screenshot limits.
 
+## Apple metadata preflight
+
+Apply the [submission checklist](../app-store-submission/SKILL.md) before writing headlines and again on final exports. Apple rejected Coach Andy under 2.3.7 for screenshot pricing language. Remove offers such as “free”, “free trial”, discounts and prices. Inspect in-device text as well as overlays in every locale and device size. Recapture a feature screen when the UI itself shows an offer.
+
 ## The bar
 
 Every set passes all ten. Each exists because breaking it made sets look templated, generated, unreadable or unconvincing.
