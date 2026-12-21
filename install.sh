@@ -81,6 +81,20 @@ else
   echo "  claude not installed here, skipping"
 fi
 
+echo "== gstack =="
+# gstack (garrytan/gstack): /qa, /review and friends. It needs its own setup
+# (Bun + a browser binary), so it is pinned here instead of in skills.txt.
+# Skills get the gstack- prefix so they never shadow /review, /retro, etc.
+GSTACK_REF="d26318f5bbba83c92a01176a7b9deb38d26c21d5"
+if command -v bun >/dev/null 2>&1; then
+  if dir="$(fetch garrytan/gstack "$GSTACK_REF" .)" \
+     && ( cd "$dir" && git sparse-checkout disable && ./setup --prefix --host claude && ./setup --prefix --host codex ) >/dev/null 2>&1; then
+    echo "  ok: gstack@${GSTACK_REF:0:7}"
+  else echo "  FAILED: gstack setup (run ./setup in $VENDOR/garrytan__gstack@$GSTACK_REF to see why)"; failed=$((failed+1)); fi
+else
+  echo "  bun not installed here, skipping (brew install oven-sh/bun/bun)"
+fi
+
 echo "== Shared instructions =="
 for dest in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do
   if [ -L "$dest" ] || [ ! -e "$dest" ]; then
