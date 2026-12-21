@@ -9,11 +9,30 @@ Stills are cheap; video clips are not. Make and approve the still first, then an
 
 ## 1. Which tool, in order
 
-1. **Gemini API** (`gemini-3.1-flash-image`, Nano Banana 2): `scripts/gemini-edit.py <model> <out.png> "<prompt>" <in1.png> [in2.png ...]` after loading `GEMINI_API_KEY` from the project's env file (never paste the key in chat, memory or a repo). About 6 s, 768x1376 at 9:16.
-2. **Gemini in a browser** (gemini.google.com, signed in) when the API errors with `Spend cap breached` or quota. Do not skip this step to save time. See section 6 for moving images in and out.
+1. **Gemini API** (`gemini-3.1-flash-image`, Nano Banana 2): `python3 -I scripts/gemini-edit.py <model> <out.png> "<prompt>" <in1.png> [in2.jpg ...]` after loading `GEMINI_API_KEY` from the project's env file (never paste the key in chat, memory or a repo). About 6 s, 768x1376 at 9:16 (1K). It prints the saved path, the interaction id and an estimated cost. Run with `--dry-run` first when changing the prompt shape: it prints the request with the key and image bytes redacted and sends nothing.
+2. **Gemini in a browser** (gemini.google.com, signed in) when the script exits 3 (`Spend cap breached`, arrives as HTTP 403 `PERMISSION_DENIED` and blocks even free `models.get` calls) or quota. Do not skip this step to save time. See section 6 for moving images in and out.
 3. **A paid generator** (for example Higgsfield `nano_banana_3`) only when 1 and 2 both fail. Say which tool made each still.
 
 Video clips stay on the video tool. Upload the chosen still there as media and pass it as the start (or end) frame.
+
+### The script (`scripts/gemini-edit.py`)
+
+It calls the Interactions API (`POST /v1beta/interactions`), the current Gemini API surface; the old `models/<model>:generateContent` call is the legacy path. Standard library only.
+
+| Model | Use | ~USD per still (1K / 2K / 4K) |
+|---|---|---|
+| `gemini-3.1-flash-image` (Nano Banana 2) | Default. Proven on our mascot. Google now lists it as previous generation (no shutdown date) | 0.067 / 0.101 / 0.151 |
+| `gemini-nano-banana-2.1` | Trial candidate: half the price, docs claim better multi-turn character consistency. A/B it against the default on one real edit before switching | 0.034 / 0.050 / 0.113 |
+| `gemini-nano-banana-3` | Google's recommended replacement (paid tier only). Adds hard-mask edits, a better fit than the red box for one-detail fixes; not yet tried here | 0.034 / 0.050 / 0.113 (8K 0.34) |
+| `gemini-3-pro-image` (Nano Banana Pro) | Text-heavy or complex scenes only; twice the default's price | 0.134 / 0.134 / 0.24 |
+
+Never use `gemini-2.5-flash-image` (shuts down 15 March 2027) or any `-preview` image model (shut down).
+
+- Options: `--aspect-ratio` (default `9:16`), `--image-size 2K|4K` (default 1K; 4K costs about 2.3x), `--png` (lossless; otherwise the extension is fixed to whatever type comes back), `--thinking-level minimal|medium|high` (Nano Banana 2.1 / 3 only).
+- Input images may be PNG, JPEG or WebP (type is detected from the bytes), at most 14 and about 14 MB in total.
+- Follow-up edit of the still you just made: `--previous <interaction id>` continues the same conversation, so the server keeps the model's reasoning (thought signatures) and you do not re-upload its output. Still pass the character sheet as an input on that turn. Interactions are stored by default (55 days on the paid tier); `--no-store` turns that off and disables `--previous`.
+- Errors: it retries only 429 rate limits, 500 and 503 (twice, with backoff). It never retries a timeout, because the server may still finish and bill it. Exit 2 with the model's text means a refusal, safety block or no image: rephrase instead of looping. Exit 3 is the spend cap: go to step 2.
+- Offline tests: `python3 -I -m unittest discover -s scripts -p 'test_*.py'`.
 
 ## 2. Keep the character on-model
 
