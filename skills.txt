@@ -36,7 +36,7 @@ pbakaus/impeccable  9272526cbd11eff91f0842d383be099f30fc3ff9  .agents/skills/imp
 nextlevelbuilder/ui-ux-pro-max-skill  6ae86f61f520d6ca229d2f40e070410638c908c5  .claude/skills
 
 # Video and media: HyperFrames (9)
-heygen-com/hyperframes  58ef24c6d88634ff42f60b0435f3685ccfa2d459  skills
+heygen-com/hyperframes  1d6a8392ec771cc74550b8f9c9b1359dc66b277e  skills
 
 # here.now
 heredotnow/skill  88bb6b4b1b5c2e3252dbc55e9a1369c330441c38  skills/here-now
