@@ -3,3 +3,5 @@
 cursor/plugins  pstack@cursor-plugins
 # Chrome DevTools for Agents: MCP server plus debugging skills (web only)
 ChromeDevTools/chrome-devtools-mcp  chrome-devtools-mcp@chrome-devtools-plugins
+# Superpowers: plan, test, then build. Anthropic's official marketplace pins it.
+anthropics/claude-plugins-official  superpowers@claude-plugins-official

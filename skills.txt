@@ -108,5 +108,9 @@ greensock/gsap-skills  aed9cfd3277740755f6bfc1155c7aa645403b760  skills
 google-gemini/gemini-skills  f4f25e3c8b55af599231b0a00f97dfd56d031cb2  skills/gemini-api-dev
 google-gemini/gemini-skills  f4f25e3c8b55af599231b0a00f97dfd56d031cb2  skills/gemini-api-cli
 
+# Superpowers (Jesse Vincent): brainstorm, plan, TDD, debug, review (v7.1.0).
+# Claude gets it as a plugin (see claude-plugins.txt), so this is Codex only.
+obra/superpowers  522986dabe61efd8bee711a6ffe30df679cf6195  skills  codex
+
 # gstack (Garry Tan) is NOT listed here: it needs its own ./setup (Bun, a
 # browser binary, ~80 skills). install.sh runs it in the "gstack" step below.
